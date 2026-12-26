@@ -13,6 +13,7 @@ ein Artefakt oder eine geplante Claude-Aufgabe braucht. **Nie Namen, Telefonnumm
 - Spielplan: OpenLigaDB `bl1` und `ucl`, laufende und nächste Saison. ids: `bl15`, `cl08` für 2026/27, danach `bl2027-15`.
   `src` = letzter Stand der Quelle; nur wenn der sich ändert, wird überschrieben, von Hand Geändertes bleibt. `meta/sync.known`: Gelöschtes kommt nicht wieder.
   Alle Spiele eines Spieltags zur selben Zeit = noch nicht angesetzt (`fixed:false`, gemeint ist das Wochenende).
+- Kein „Spiel hinzufügen“ (vom Nutzer, 26.12.2026): nur offizielle Spiele aus dem Spielplan. DFB-Pokal wird nicht abgeholt.
 - Mitteilungen: Termin geändert oder festgelegt, neue Spiele, **28 Tage vorher noch niemand eingeteilt** (einmal je Spiel).
 - „Schlacke“ statt Schalke ist Absicht (stand so in der Excel des Nutzers).
 

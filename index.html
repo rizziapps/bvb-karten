@@ -22,7 +22,6 @@ button:hover,.btn:hover{border-color:var(--ink)}
 .band{padding:clamp(22px,3.5vw,44px) max(16px,calc((100vw - 1160px)/2))}
 header{background:var(--y);color:var(--k)}
 header .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
-header button{border-color:#111;background:transparent}
 /* Ticket */
 #next{display:grid;grid-template-columns:minmax(0,1fr) 250px;background:#111;color:#fff;border-radius:12px;min-height:230px;position:relative}
 #next>div{padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;justify-content:center;gap:8px}
@@ -96,7 +95,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 </form></section>
 <div data-tab="karten">
 <header class="band">
- <div class="top"><h1 id="h1">BVB-Karten</h1><button id="newgame">Spiel hinzufügen</button></div>
+ <div class="top"><h1 id="h1">BVB-Karten</h1></div>
  <div id="next"><div><p id="nstate">Spiele werden geladen …</p></div></div>
 </header>
 <main class="band">
@@ -154,7 +153,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 </form></dialog>
 
 <dialog id="dgame" aria-labelledby="gtitle"><form>
- <h2 id="gtitle">Spiel</h2>
+ <h2 id="gtitle">Spiel ändern</h2>
  <label>Gegner<input id="gopp" required maxlength="40" autocomplete="off"></label>
  <label>Wettbewerb<select id="gcomp"><option>Bundesliga</option><option>Champions League</option><option>DFB-Pokal</option><option>Sonstiges</option></select></label>
  <div class="row"><label>Datum<input id="gdate" type="date" required></label><label>Anstoß<input id="gtime" type="time"></label></div>
@@ -167,7 +166,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NAMES=["1-fc-heidenheim-1846","1-fc-koln","1-fc-union-berlin","1-fsv-mainz-05","ac-milan","ac-monza","ac-sparta-prague","academico-viseu-fc","acf-fiorentina","ado-den-haag","aek-athens","afc-bournemouth","aj-auxerre","ajax-amsterdam","angers-sco","arminia-bielefeld","arsenal-fc","as-monaco","as-roma","aston-villa","atalanta-bc","athletic-bilbao","atletico-de-madrid","az-alkmaar","bayer-04-leverkusen","bayern-munich","besiktas-jk","bologna-fc-1909","borussia-dortmund","borussia-monchengladbach","brentford-fc","brighton-hove-albion","bsc-young-boys","ca-osasuna","cagliari-calcio","casa-pia-ac","cd-nacional","cd-santa-clara","celta-de-vigo","celtic-fc","cf-estrela-amadora","chelsea-fc","club-brugge-kv","como-1907","coventry-city","crystal-palace","cs-maritimo","deportivo-a-coruna","deportivo-alaves","dynamo-kyiv","eintracht-frankfurt","elche-cf","estac-troyes","everton-fc","excelsior-rotterdam","fc-alverca","fc-arouca","fc-augsburg","fc-barcelona","fc-basel-1893","fc-copenhagen","fc-famalicao","fc-groningen","fc-lorient","fc-midtjylland","fc-porto","fc-schalke-04","fc-st-pauli","fc-toulouse","fc-twente-enschede","fc-utrecht","fenerbahce","feyenoord-rotterdam","fortuna-sittard","frosinone-calcio","fulham-fc","galatasaray","gd-estoril-praia","genoa-cfc","getafe-cf","gil-vicente-fc","gnk-dinamo-zagreb","go-ahead-eagles","greuther-furth","hamburger-sv","hertha-bsc","holstein-kiel","hull-city","inter-milan","ipswich-town","juventus-fc","krc-genk","le-havre-ac","le-mans-fc","leeds-united","levante-ud","liverpool-fc","losc-lille","malaga-cf","malmo-ff","manchester-city","manchester-united","moreirense-fc","nec-nijmegen","newcastle-united","nottingham-forest","ogc-nice","olympiacos-piraeus","olympique-lyon","olympique-marseille","panathinaikos","paok-thessaloniki","paris-fc","paris-saint-germain","parma-calcio-1913","pec-zwolle","psv-eindhoven","racing-santander","rangers-fc","rayo-vallecano","rb-leipzig","rc-lens","rc-strasbourg-alsace","rcd-espanyol-barcelona","real-betis-balompie","real-madrid","real-sociedad","red-bull-salzburg","red-star-belgrade","rio-ave-fc","rsc-anderlecht","sc-braga","sc-cambuur-leeuwarden","sc-freiburg","sc-heerenveen","sc-paderborn-07","sc-telstar","sevilla-fc","shakhtar-donetsk","sk-slavia-prague","sk-sturm-graz","sl-benfica","sparta-rotterdam","sporting-cp","ss-lazio","ssc-napoli","stade-brestois-29","stade-rennais-fc","sunderland-afc","sv-07-elversberg","sv-darmstadt-98","sv-werder-bremen","torino-fc","tottenham-hotspur","tsg-1899-hoffenheim","udinese-calcio","union-saint-gilloise","us-lecce","us-sassuolo","valencia-cf","venezia-fc","vfb-stuttgart","vfl-bochum","vfl-wolfsburg","villarreal-cf","vitoria-guimaraes-sc","willem-ii-tilburg"];
-const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 c';
+const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 d';
 let db=null,A=null,G=null,P=null,C={},U={},season=null,openG=new Set(),filter='alle',cur=null,open_='',pendingPick=null;
 const D=(s,n=0)=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d+n)};
 const f=(d,o)=>d.toLocaleDateString('de-DE',o),dm={day:'2-digit',month:'2-digit'};
@@ -225,7 +224,7 @@ function render(){if(!A||!P)return;
  G=A.filter(g=>seas(g)===season);$('h1').textContent='BVB-Karten'+(season?' '+season:'');$('lsaison').textContent=season?'Heimspiele der Saison '+season:'';
  $('seasons').hidden=ss.length<2;$('seasons').innerHTML=ss.map(x=>`<button data-s="${x}" aria-pressed="${x===season}">Saison ${x}</button>`).join('');
  const up=G.filter(g=>!isPast(g)),past=G.filter(isPast).reverse(),n=up[0];
- $('next').innerHTML=!G.length?'<div><p class="big">Noch keine Spiele</p><p>Füge oben das erste Heimspiel hinzu.</p></div>':!n?'<div><p class="big">Saison vorbei</p></div>':
+ $('next').innerHTML=!G.length?'<div><p class="big">Noch keine Spiele</p><p>Die offiziellen Heimspiele kommen von selbst, sobald der Spielplan da ist.</p></div>':!n?'<div><p class="big">Saison vorbei</p></div>':
  `<div><p>Nächstes Heimspiel, ${E(n.comp)}</p><div class="m">${logo(n)}<p class="big">${E(n.opp)}</p></div><p>${E(long(n))}</p></div><div class="stub"><p>${n.who?'Es geht':'Karten sind'}</p><p class="big who">${E(n.who?pers(n.who)?.name||'?':'noch frei')}</p>${n.who&&!pers(n.who)?.self?`<p>${n.paid?'Bezahlt':'Nicht bezahlt'}, ${n.sent?'verschickt':'nicht verschickt'}</p>${n.sent||ICH?.rolle!=='alles'?'':'<button id="nsend">Karten schicken</button>'}`:''}</div>`;
  if($('nsend'))$('nsend').onclick=()=>openSend(n);
  const fk=document.activeElement?.dataset?.f;
@@ -273,11 +272,10 @@ $('people').onclick=e=>{const b=e.target.closest('button');if(b)openPerson(pers(
 $('newperson').onclick=()=>P&&openPerson();
 
 /* Spiele */
-function openGame(g){$('gtitle').textContent=g?'Spiel ändern':'Neues Heimspiel';$('gopp').value=g?.opp||'';$('gcomp').value=g?.comp||'Champions League';$('gdate').value=g?.date||'';$('gtime').value=g?.time||'';$('gfixed').checked=g?!!g.fixed:true;$('gnote').value=g?.note||'';$('gdel').hidden=!g;show('dgame',g?.id||null)}
+function openGame(g){$('gopp').value=g.opp||'';$('gcomp').value=g.comp;$('gdate').value=g.date||'';$('gtime').value=g.time||'';$('gfixed').checked=!!g.fixed;$('gnote').value=g.note||'';show('dgame',g.id)}
 $('dgame').querySelector('form').onsubmit=async e=>{e.preventDefault();const o={opp:$('gopp').value.trim(),comp:$('gcomp').value,date:$('gdate').value,time:$('gtime').value,fixed:$('gfixed').checked,note:$('gnote').value.trim()};if(!o.opp)return;
- const id=cur;if(await write(()=>id?db.doc('games/'+id).update(o):db.doc('games/g'+Date.now().toString(36)).set({...o,who:null,paid:false,sent:false})))$('dgame').close()};
+ const id=cur;if(await write(()=>db.doc('games/'+id).update(o)))$('dgame').close()};
 $('gdel').onclick=()=>{const{id,...o}=A.find(x=>x.id===cur);$('dgame').close();write(()=>db.doc('games/'+id).delete()).then(ok=>ok&&toast(o.opp+' gelöscht',()=>write(()=>db.doc('games/'+id).set(o))))};
-$('newgame').onclick=()=>A&&openGame();
 
 $('seasons').onclick=e=>{const b=e.target.closest('button');if(b){season=b.dataset.s;render()}};
 $('filters').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;render()}};

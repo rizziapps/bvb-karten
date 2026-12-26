@@ -53,6 +53,7 @@ await v.fill("#lcode", code); await v.click("#lgo"); await warte(v, "Kommende He
 assert.equal(await v.locator('[data-a=send], #nsend').count(), 0); assert.ok(!(await v.evaluate(() => localStorage.getItem("bvb-stand"))).includes("tickets.example"));
 await v.locator('[data-id=bl17] .hd').click(); await v.locator('[data-id=bl17] [data-a=who]').first().click(); await v.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
 assert.equal(await v.isVisible("#tabs [data-t=fanclub]"), false); await v.click("#tabs [data-t=mehr]"); assert.equal(await v.isVisible("#nuralles"), false); await foto(v, "4-mitmachen"); await breit(v);
+await v.locator('#tabs [data-t=karten]').click(); await v.locator('[data-id=bl17] [data-a=edit]').click(); await v.fill('#gnote', 'Parkplatz'); await v.locator('#dgame .main').click(); await warte(v, 'Parkplatz');
 // Änderung kommt an; Rückgängig; Neuladen; ohne Netz bleibt der letzte Stand
 await a.reload(); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn')?.textContent === "<b>Test</b>");
 await a.locator('[data-id=bl17] .hd').click(); await a.locator('[data-id=bl17] [data-a=who]').first().click(); await warte(a, "wieder frei"); await a.click("#toast button"); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
