@@ -1,9 +1,9 @@
 // bvb-karten — Cloudflare Worker: Heimspiele, wer geht, Ticket-Links, Spielplan-Abgleich, Mitteilungen.
 // Einrichten: worker/ANLEITUNG.md. Braucht eine D1-Datenbank mit Binding `DB` und einen stündlichen Cron, sonst nichts.
 // Alle Anfragen: POST /api/<was>, Körper JSON als Text (keine CORS-Vorabfrage), Schlüssel des Geräts im Körper (`token`).
-// Rollen: "alles" (Besitzer) und "mit" (Mitmachen: sieht und ändert Spiele und Personen, aber keine Links und Kontakte).
+// Rollen: "alles" (Besitzer) und "mit" (nur anschauen: sieht Spiele und Personen, ändert nichts, sieht keine Links, Kontakte, Fanclubs).
 
-export const FASSUNG = "2026-12-26 b";
+export const FASSUNG = "2026-12-26 c";
 const VEREIN = "Borussia Dortmund";
 const QUELLE = "https://api.openligadb.de/getmatchdata/";
 const EINLADUNG_MS = 48 * 3600e3;
@@ -55,10 +55,9 @@ const FELDER = {
   links: { urls: TXT(4000) },
   fanclubs: { paid: v => Array.isArray(v) && v.length <= 60 && v.every(d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d)) }, // Tage, an denen der Beitrag bezahlt wurde
 };
-const NUR_ALLES = new Set(["contacts", "links", "fanclubs"]);
 function pruefen(art, id, felder, geraet) {
   if (!FELDER[art] || typeof id !== "string" || !/^[\w-]{1,40}$/.test(id)) throw new Fehler("unbekannt");
-  if (NUR_ALLES.has(art) && geraet.rolle !== "alles") throw new Fehler("rechte", 403);
+  if (geraet.rolle !== "alles") throw new Fehler("rechte", 403); // „mit“ schaut nur an
   if (felder === undefined) return;
   if (!felder || typeof felder !== "object" || Array.isArray(felder)) throw new Fehler("felder");
   for (const [k, v] of Object.entries(felder)) if (!Object.hasOwn(FELDER[art], k) || !FELDER[art][k](v)) throw new Fehler("feld_" + k.slice(0, 20));

@@ -54,7 +54,8 @@ assert.equal(s.games.length, 4); assert.equal(s.meldungen[0].titel, "4 neue Heim
 const G = async id => (await api("stand", { token })).games.find(g => g.id === id);
 assert.deepEqual([(await G("bl23")).fixed, (await G("bl23")).time, (await G("bl23")).opp], [false, "", "Union"]);
 assert.equal((await G("bl21")).fixed, true); assert.equal((await G("cl08")).time, "21:00");
-await api("aendern", { token: mit, art: "games", id: "bl15", felder: { who: "ben", paid: true } });
+for (const x of ["aendern", "setzen", "weg"]) for (const art of ["games", "people"]) await fehler(api(x, { token: mit, art, id: art === "games" ? "bl15" : "ben", felder: {} }), "rechte"); // nur anschauen
+await api("aendern", { token, art: "games", id: "bl15", felder: { who: "ben", paid: true } });
 await api("aendern", { token, art: "games", id: "bl21", felder: { time: "16:00" } });
 s = await api("plan_holen", { token }); assert.deepEqual(s.meldungen, []); assert.equal((await G("bl21")).time, "16:00"); // von Hand bleibt
 await api("weg", { token, art: "games", id: "cl08" }); await api("plan_holen", { token }); assert.equal(await G("cl08"), undefined); // Gelöschtes bleibt weg

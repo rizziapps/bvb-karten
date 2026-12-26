@@ -117,7 +117,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 <section class="band">
  <div class="zeile"><div id="ptext"></div><div class="row" id="pknopf"></div></div>
  <div id="nuralles">
- <div class="zeile"><div><b>Jemanden einladen</b><p class="hint">Der Code gilt 48 Stunden und einmal.</p></div><div class="row"><button data-ein="mit">Mitmachen</button><button data-ein="alles">Voller Zugriff</button></div></div>
+ <div class="zeile"><div><b>Jemanden einladen</b><p class="hint">Der Code gilt 48 Stunden und einmal.</p></div><div class="row"><button data-ein="mit">Nur anschauen</button><button data-ein="alles">Voller Zugriff</button></div></div>
  <div id="einl" hidden><p class="code" id="ecode"></p><p class="hint" id="einfo"></p><button id="eteil">Einladung teilen</button></div>
  <div class="zeile"><div><b>Spielplan jetzt prüfen</b><p class="hint">Passiert sonst jeden Tag von selbst.</p></div><button id="planjetzt">Prüfen</button></div>
  <div class="zeile"><div><b>Sicherung</b><p class="hint">Enthält auch Kontakte und Ticket-Links. Gut aufheben.</p></div><div class="row"><button id="sich">Speichern</button><button id="einsp">Einspielen</button><input type="file" id="datei" accept=".json,application/json" hidden></div></div>
@@ -173,7 +173,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NAMES=["1-fc-heidenheim-1846","1-fc-koln","1-fc-union-berlin","1-fsv-mainz-05","ac-milan","ac-monza","ac-sparta-prague","academico-viseu-fc","acf-fiorentina","ado-den-haag","aek-athens","afc-bournemouth","aj-auxerre","ajax-amsterdam","angers-sco","arminia-bielefeld","arsenal-fc","as-monaco","as-roma","aston-villa","atalanta-bc","athletic-bilbao","atletico-de-madrid","az-alkmaar","bayer-04-leverkusen","bayern-munich","besiktas-jk","bologna-fc-1909","borussia-dortmund","borussia-monchengladbach","brentford-fc","brighton-hove-albion","bsc-young-boys","ca-osasuna","cagliari-calcio","casa-pia-ac","cd-nacional","cd-santa-clara","celta-de-vigo","celtic-fc","cf-estrela-amadora","chelsea-fc","club-brugge-kv","como-1907","coventry-city","crystal-palace","cs-maritimo","deportivo-a-coruna","deportivo-alaves","dynamo-kyiv","eintracht-frankfurt","elche-cf","estac-troyes","everton-fc","excelsior-rotterdam","fc-alverca","fc-arouca","fc-augsburg","fc-barcelona","fc-basel-1893","fc-copenhagen","fc-famalicao","fc-groningen","fc-lorient","fc-midtjylland","fc-porto","fc-schalke-04","fc-st-pauli","fc-toulouse","fc-twente-enschede","fc-utrecht","fenerbahce","feyenoord-rotterdam","fortuna-sittard","frosinone-calcio","fulham-fc","galatasaray","gd-estoril-praia","genoa-cfc","getafe-cf","gil-vicente-fc","gnk-dinamo-zagreb","go-ahead-eagles","greuther-furth","hamburger-sv","hertha-bsc","holstein-kiel","hull-city","inter-milan","ipswich-town","juventus-fc","krc-genk","le-havre-ac","le-mans-fc","leeds-united","levante-ud","liverpool-fc","losc-lille","malaga-cf","malmo-ff","manchester-city","manchester-united","moreirense-fc","nec-nijmegen","newcastle-united","nottingham-forest","ogc-nice","olympiacos-piraeus","olympique-lyon","olympique-marseille","panathinaikos","paok-thessaloniki","paris-fc","paris-saint-germain","parma-calcio-1913","pec-zwolle","psv-eindhoven","racing-santander","rangers-fc","rayo-vallecano","rb-leipzig","rc-lens","rc-strasbourg-alsace","rcd-espanyol-barcelona","real-betis-balompie","real-madrid","real-sociedad","red-bull-salzburg","red-star-belgrade","rio-ave-fc","rsc-anderlecht","sc-braga","sc-cambuur-leeuwarden","sc-freiburg","sc-heerenveen","sc-paderborn-07","sc-telstar","sevilla-fc","shakhtar-donetsk","sk-slavia-prague","sk-sturm-graz","sl-benfica","sparta-rotterdam","sporting-cp","ss-lazio","ssc-napoli","stade-brestois-29","stade-rennais-fc","sunderland-afc","sv-07-elversberg","sv-darmstadt-98","sv-werder-bremen","torino-fc","tottenham-hotspur","tsg-1899-hoffenheim","udinese-calcio","union-saint-gilloise","us-lecce","us-sassuolo","valencia-cf","venezia-fc","vfb-stuttgart","vfl-bochum","vfl-wolfsburg","villarreal-cf","vitoria-guimaraes-sc","willem-ii-tilburg"];
-const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 i';
+const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 j';
 let db=null,A=null,G=null,P=null,C={},U={},season=null,openG=new Set(),filter='alle',cur=null,open_='',pendingPick=null;
 const D=(s,n=0)=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d+n)};
 const f=(d,o)=>d.toLocaleDateString('de-DE',o),dm={day:'2-digit',month:'2-digit'};
@@ -217,8 +217,8 @@ function rowHTML(g){const w=when(g),p=pers(g.who),me=p?.self,op=openG.has(g.id),
  const st=miss.length?miss.join(', '):!g.who?'':me?'eigene Karten':past?'bezahlt':'bezahlt und verschickt';
  return `<button class="hd" data-a="open" data-k="open" aria-expanded="${op}">${logo(g)}<span class="date"><b>${E(w[0])}</b> <span>${E(w[1])}</span></span><span class="opp"><b>${E(g.opp)}</b><span>${E(g.comp)}</span></span><span class="pn ${p?'':'free'}">${E(p?p.name:'Noch frei')}</span><span class="st ${miss.length?'miss':''}">${st}</span><span class="chev"></span></button>
  ${op?`<div class="bd">${g.moved?`<p class="note">${E(g.moved)}</p>`:''}${g.note?`<p class="note">${E(g.note)}</p>`:''}
- <div class="chips" role="group" aria-label="Wer geht zu ${E(g.opp)}?">${P.map(p=>`<button data-a="who" data-p="${E(p.id)}" data-k="p${E(p.id)}" aria-pressed="${p.id===g.who}">${E(p.name)}</button>`).join('')}<button class="add" data-a="other" data-k="other">Jemand anderes</button></div>
- <div class="do">${g.who&&!me?tick(g,'paid','Bezahlt')+tick(g,'sent','Verschickt'):''}${past||ICH?.rolle!=='alles'?'':`<button data-a="send" data-k="send">${g.who&&!me?'Karten schicken':'Ticket-Links'}${nl?` (${nl} ${nl===1?'Link':'Links'})`:''}</button>`}<button data-a="edit" data-k="edit">Spiel ändern</button></div></div>`:''}`}
+ ${!voll()?`<p>${E(g.comp)}, ${E(long(g))}</p></div>`:`<div class="chips" role="group" aria-label="Wer geht zu ${E(g.opp)}?">${P.map(p=>`<button data-a="who" data-p="${E(p.id)}" data-k="p${E(p.id)}" aria-pressed="${p.id===g.who}">${E(p.name)}</button>`).join('')}<button class="add" data-a="other" data-k="other">Jemand anderes</button></div>
+ <div class="do">${g.who&&!me?tick(g,'paid','Bezahlt')+tick(g,'sent','Verschickt'):''}${past||ICH?.rolle!=='alles'?'':`<button data-a="send" data-k="send">${g.who&&!me?'Karten schicken':'Ticket-Links'}${nl?` (${nl} ${nl===1?'Link':'Links'})`:''}</button>`}<button data-a="edit" data-k="edit">Spiel ändern</button></div></div>`}`:''}`}
 function fill(box,gs){ // nur geänderte Zeilen neu zeichnen
  const old=new Map([...box.children].map(e=>[e.dataset.id,e]));let i=0;
  for(const g of gs){let e=old.get(g.id);old.delete(g.id);if(!e){e=document.createElement('article');e.className='game';e.dataset.id=g.id}
@@ -239,8 +239,9 @@ function render(){if(!A||!P)return;
  if(fk)document.querySelector(`[data-f="${fk}"]`)?.focus();
  const sh=up.filter(F[filter][1]),all=sh.length>0&&sh.every(g=>openG.has(g.id));$('allopen').textContent=all?'Alle einklappen':'Alle ausklappen';$('allopen').onclick=()=>{sh.forEach(g=>all?openG.delete(g.id):openG.add(g.id));render()};fill($('list'),sh);$('none').hidden=!!sh.length;
  $('old').hidden=!past.length;$('oldsum').textContent=`Schon gespielt (${past.length})`;fill($('past'),past);
+ $('newperson').hidden=!voll();
  const cnt=P.map(p=>G.filter(g=>g.who===p.id).length),mx=Math.max(1,...cnt);
- $('people').innerHTML=P.map((p,i)=>`<div class="person"><b>${E(p.name)}</b><div class="bar"><i style="width:${cnt[i]/mx*75}%"></i>${cnt[i]}</div><button data-p="${E(p.id)}" aria-label="${E(p.name)} bearbeiten">Kontakt</button></div>`).join('');
+ $('people').innerHTML=P.map((p,i)=>`<div class="person"><b>${E(p.name)}</b><div class="bar"><i style="width:${cnt[i]/mx*75}%"></i>${cnt[i]}</div>${!voll()?'':`<button data-p="${E(p.id)}" aria-label="${E(p.name)} bearbeiten">Kontakt</button>`}</div>`).join('');
 }
 function show(d,id){open_=d;cur=id;$(d).showModal()}
 for(const d of['dsend','dperson','dgame','dgruppe'])$(d).addEventListener('close',()=>{open_='';pendingPick=null});
@@ -341,8 +342,8 @@ $('clubs').addEventListener('click',e=>{const t=e.target.dataset.weg;if(!t)retur
 /* Einstellungen */
 const pwa=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 let ABO=false;
-function einstellungen(s){GEPRUEFT=s.geprueft;geprueft();const alles=ICH.rolle==='alles';$('nuralles').hidden=!alles;$('fuss').textContent='Angemeldet als '+ICH.name+(alles?'':' (Mitmachen)')+' · Fassung '+FASSUNG;
- $('ger').innerHTML=GER.map(g=>`<div class="zeile"><div>${E(g.name)}${g.id===ICH.id?' (dieses Gerät)':''}<p class="hint">${g.rolle==='alles'?'Voller Zugriff':'Mitmachen'}${g.push?', bekommt Mitteilungen':''}, zuletzt ${f(new Date(g.zuletzt),dm)}</p></div>${g.id===ICH.id?'':`<button data-g="${E(g.id)}">Entfernen</button>`}</div>`).join('');pushZeigen()}
+function einstellungen(s){GEPRUEFT=s.geprueft;geprueft();const alles=ICH.rolle==='alles';$('nuralles').hidden=!alles;$('fuss').textContent='Angemeldet als '+ICH.name+(alles?'':' (nur anschauen)')+' · Fassung '+FASSUNG;
+ $('ger').innerHTML=GER.map(g=>`<div class="zeile"><div>${E(g.name)}${g.id===ICH.id?' (dieses Gerät)':''}<p class="hint">${g.rolle==='alles'?'Voller Zugriff':'Nur anschauen'}${g.push?', bekommt Mitteilungen':''}, zuletzt ${f(new Date(g.zuletzt),dm)}</p></div>${g.id===ICH.id?'':`<button data-g="${E(g.id)}">Entfernen</button>`}</div>`).join('');pushZeigen()}
 function pushZeigen(){const kann='PushManager'in window&&'serviceWorker'in navigator&&'Notification'in window;let t='Bei neuen Terminen, und wenn vier Wochen vor einem Spiel noch niemand eingetragen ist.',k='';
  if(iOS&&!pwa())t='Auf dem iPhone nur aus der App auf dem Home-Bildschirm: in Safari „Teilen“, dann „Zum Home-Bildschirm“.';
  else if(!kann)t='Dieses Gerät kann keine Mitteilungen empfangen.';
@@ -358,7 +359,7 @@ $('pknopf').onclick=async e=>{const a=e.target.dataset.p;if(!a)return;try{
  else{const{gesendet}=await api('probe');toast(gesendet?'Test ist unterwegs.':'Kam nicht an. Bitte aus- und wieder einschalten.')}
  }catch(x){toast('Nicht geklappt: '+x.message)}pushZeigen()};
 $('nuralles').onclick=async e=>{const b=e.target.closest('button');if(!b)return;try{
- if(b.dataset.ein){const{code}=await api('einladen',{rolle:b.dataset.ein});$('einl').hidden=false;$('ecode').textContent=code;$('einfo').textContent=b.dataset.ein==='alles'?'Voller Zugriff: sieht auch Kontakte und Ticket-Links. Auch für dein eigenes zweites Gerät.':'Mitmachen: sieht und ändert die Spiele, aber keine Kontakte und Ticket-Links.'}
+ if(b.dataset.ein){const{code}=await api('einladen',{rolle:b.dataset.ein});$('einl').hidden=false;$('ecode').textContent=code;$('einfo').textContent=b.dataset.ein==='alles'?'Voller Zugriff: sieht auch Kontakte und Ticket-Links. Auch für dein eigenes zweites Gerät.':'Nur anschauen: sieht Spiele und wer geht, kann nichts ändern. Kontakte, Ticket-Links und Fanclub bleiben verborgen.'}
  else if(b.dataset.g){if(b.dataset.sicher){annehmen(await api('geraet_weg',{id:b.dataset.g}));toast('Gerät entfernt.')}else{b.dataset.sicher=1;b.textContent='Wirklich entfernen?'}}
  }catch(x){toast(x.message)}};
 $('eteil').onclick=async()=>{const text='BVB-Karten: '+location.origin+location.pathname+'\nCode: '+$('ecode').textContent+'\n(iPhone: in Safari öffnen, „Teilen“, „Zum Home-Bildschirm“, dann dort den Code eingeben)';
