@@ -1,7 +1,7 @@
 // Service Worker: offline (erst Netz, nach 3 s Zwischenspeicher) und Mitteilungen.
 // Der Speicher wird mit den anderen Apps auf rizziapps.github.io geteilt: nur eigene Einträge („bvb-“) anfassen.
-const SPEICHER = "bvb-v1";
-const DATEIEN = ["./", "index.html", "manifest.webmanifest", "bilder/logos.webp", "bilder/icon-180.png", "bilder/icon-192.png"];
+const SPEICHER = "bvb-v2";
+const DATEIEN = ["./", "index.html", "manifest.webmanifest", "bilder/logos.webp", "bilder/sonnenkoenige.webp", "bilder/bvblu.webp", "bilder/icon-180.png", "bilder/icon-192.png"];
 self.addEventListener("install", e => e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("bvb-") && k !== SPEICHER).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {

@@ -42,14 +42,17 @@ assert.match(decodeURIComponent(await a.getAttribute("#swa", "href")), /wa\.me\/
 await foto(a, "2-schicken", false); await a.click("#sdone"); await a.waitForSelector('[data-id=bl15] [data-a=sent][aria-pressed=true]');
 await a.waitForFunction(() => /1 Link/.test(document.querySelector('[data-id=bl15] [data-a=send]').textContent));
 // Zweites Handy mit Code: sieht den Stand, aber keine Links und Kontakte
-await a.click('#tabs [data-t=leute]'); await warte(a, 'Heimspiele der Saison'); assert.equal(await a.isVisible('#list'), false); assert.match(await a.textContent('#people'), /Test.*1/); await foto(a, '5-leute', false); await a.click('#tabs [data-t=fanclub]'); assert.equal(await a.locator('[data-tab]:visible').count(), 1); await foto(a, '6-fanclub', false); await a.click('#tabs [data-t=mehr]');
+await a.click('#tabs [data-t=leute]'); await warte(a, 'Heimspiele der Saison'); assert.equal(await a.isVisible('#list'), false); assert.match(await a.textContent('#people'), /Test.*1/); await foto(a, '5-leute', false); await a.click('#tabs [data-t=fanclub]'); assert.equal(await a.locator('[data-tab]:visible').count(), 1);
+const cl = a.locator('[data-c=bvblu]'); await cl.locator('input').fill('2026-01-05'); await cl.locator('form button').click(); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026');
+await cl.locator('input').fill('2025-02-01'); await cl.locator('form button').click(); await cl.locator('li').nth(1).waitFor(); assert.match(await cl.locator('.wann').textContent(), /5\. Januar 2026/);
+await cl.locator('li button').first().click(); await warte(a, 'Zuletzt bezahlt am 1. Februar 2025'); await a.click('#toast button'); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026'); await foto(a, '6-fanclub', false); await breit(a); await a.click('#tabs [data-t=mehr]');
 await a.click('[data-ein=mit]'); await a.waitForFunction(() => document.querySelector("#ecode").textContent.length === 8);
 const code = await a.textContent("#ecode"); await foto(a, "3-einstellungen", false); await breit(a); await a.click('#tabs [data-t=karten]'); await foto(a, '7-karten', false); await breit(a);
 const v = await handy({ colorScheme: "dark" }); await warte(v, "Einladungscode"); await v.locator("#lname").pressSequentially("Ben"); await v.locator("#lcode").pressSequentially("FALSCH22"); await v.click("#lgo"); await warte(v, "stimmt nicht");
 await v.fill("#lcode", code); await v.click("#lgo"); await warte(v, "Kommende Heimspiele"); await v.locator('[data-id=bl15] .hd').click();
 assert.equal(await v.locator('[data-a=send], #nsend').count(), 0); assert.ok(!(await v.evaluate(() => localStorage.getItem("bvb-stand"))).includes("tickets.example"));
 await v.locator('[data-id=bl17] .hd').click(); await v.locator('[data-id=bl17] [data-a=who]').first().click(); await v.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
-await v.click("#tabs [data-t=mehr]"); assert.equal(await v.isVisible("#nuralles"), false); await foto(v, "4-mitmachen"); await breit(v);
+assert.equal(await v.isVisible("#tabs [data-t=fanclub]"), false); await v.click("#tabs [data-t=mehr]"); assert.equal(await v.isVisible("#nuralles"), false); await foto(v, "4-mitmachen"); await breit(v);
 // Änderung kommt an; Rückgängig; Neuladen; ohne Netz bleibt der letzte Stand
 await a.reload(); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn')?.textContent === "<b>Test</b>");
 await a.locator('[data-id=bl17] .hd').click(); await a.locator('[data-id=bl17] [data-a=who]').first().click(); await warte(a, "wieder frei"); await a.click("#toast button"); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");

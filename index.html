@@ -79,6 +79,10 @@ body:not(.gast){padding-bottom:84px}
 .err{color:#8c1400;font-weight:600}
 .zeile{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.zeile>div:first-child{flex:1 1 240px}
 .code{font:800 40px/1.2 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em}
+.club{display:grid;grid-template-columns:76px minmax(0,1fr);gap:6px 16px;padding:0 0 26px;margin-bottom:26px;border-bottom:1px solid var(--line);max-width:620px}
+.club>.logo{width:76px;height:76px;padding:0;background:none}.club>.logo img{width:100%;height:100%;object-fit:contain}
+.club .wann{font-weight:700}.club form,.club ul{grid-column:1/-1}.club form{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:8px}.club label{flex:1 1 170px}.club form button{flex:1 1 150px}
+.club ul{list-style:none;margin:4px 0 0;padding:0}.club li{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}.club li button{border:0;color:var(--mute);background:none}
 input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 @media(max-width:640px){.hd{grid-template-columns:48px minmax(0,1fr) minmax(0,.85fr) 18px;gap:0 12px}.hd .logo{grid-row:1/3}.hd .date{grid-area:2/2}.hd .opp{grid-area:1/2;align-self:end}.hd .opp span{display:none}.hd .date b{display:inline;font:500 14px Barlow,Arial,sans-serif;color:var(--mute)}.hd .date span{display:inline}.hd .pn{grid-area:1/3;align-self:end}.hd .st{grid-area:2/3;align-self:start}.hd .chev{grid-area:1/4/3/5}.bd{padding-left:0}.do button{flex:1 1 140px}#next .logo{width:76px;height:76px}#next .logo i{width:58px;height:58px}#next .m{gap:14px}#next{grid-template-columns:1fr}#next .stub{border-left:0;border-top:3px dashed var(--y)}#next .stub::before{left:-14px;top:-15px}#next .stub::after{left:auto;right:-14px;top:-15px}.person{grid-template-columns:100px minmax(0,1fr) auto}}
 </style></head><body class="gast">
@@ -108,7 +112,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 <section class="band"><div id="people"></div><button id="newperson" style="margin-top:14px">Person hinzufügen</button></section></div>
 
 <div data-tab="fanclub" id="fanclub" hidden><div class="band kopf"><h1>Fanclub</h1></div>
-<section class="band"><p>Hier ist noch nichts. Der Inhalt kommt bald.</p></section></div>
+<section class="band"><p id="falt" class="hint" hidden>Der Server braucht noch die neue Fassung. Danach kannst du hier eintragen.</p><div id="clubs"></div></section></div>
 
 <div data-tab="mehr" id="mehr" hidden><div class="band kopf"><h1>Einstellungen</h1></div>
 <section class="band">
@@ -163,7 +167,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NAMES=["1-fc-heidenheim-1846","1-fc-koln","1-fc-union-berlin","1-fsv-mainz-05","ac-milan","ac-monza","ac-sparta-prague","academico-viseu-fc","acf-fiorentina","ado-den-haag","aek-athens","afc-bournemouth","aj-auxerre","ajax-amsterdam","angers-sco","arminia-bielefeld","arsenal-fc","as-monaco","as-roma","aston-villa","atalanta-bc","athletic-bilbao","atletico-de-madrid","az-alkmaar","bayer-04-leverkusen","bayern-munich","besiktas-jk","bologna-fc-1909","borussia-dortmund","borussia-monchengladbach","brentford-fc","brighton-hove-albion","bsc-young-boys","ca-osasuna","cagliari-calcio","casa-pia-ac","cd-nacional","cd-santa-clara","celta-de-vigo","celtic-fc","cf-estrela-amadora","chelsea-fc","club-brugge-kv","como-1907","coventry-city","crystal-palace","cs-maritimo","deportivo-a-coruna","deportivo-alaves","dynamo-kyiv","eintracht-frankfurt","elche-cf","estac-troyes","everton-fc","excelsior-rotterdam","fc-alverca","fc-arouca","fc-augsburg","fc-barcelona","fc-basel-1893","fc-copenhagen","fc-famalicao","fc-groningen","fc-lorient","fc-midtjylland","fc-porto","fc-schalke-04","fc-st-pauli","fc-toulouse","fc-twente-enschede","fc-utrecht","fenerbahce","feyenoord-rotterdam","fortuna-sittard","frosinone-calcio","fulham-fc","galatasaray","gd-estoril-praia","genoa-cfc","getafe-cf","gil-vicente-fc","gnk-dinamo-zagreb","go-ahead-eagles","greuther-furth","hamburger-sv","hertha-bsc","holstein-kiel","hull-city","inter-milan","ipswich-town","juventus-fc","krc-genk","le-havre-ac","le-mans-fc","leeds-united","levante-ud","liverpool-fc","losc-lille","malaga-cf","malmo-ff","manchester-city","manchester-united","moreirense-fc","nec-nijmegen","newcastle-united","nottingham-forest","ogc-nice","olympiacos-piraeus","olympique-lyon","olympique-marseille","panathinaikos","paok-thessaloniki","paris-fc","paris-saint-germain","parma-calcio-1913","pec-zwolle","psv-eindhoven","racing-santander","rangers-fc","rayo-vallecano","rb-leipzig","rc-lens","rc-strasbourg-alsace","rcd-espanyol-barcelona","real-betis-balompie","real-madrid","real-sociedad","red-bull-salzburg","red-star-belgrade","rio-ave-fc","rsc-anderlecht","sc-braga","sc-cambuur-leeuwarden","sc-freiburg","sc-heerenveen","sc-paderborn-07","sc-telstar","sevilla-fc","shakhtar-donetsk","sk-slavia-prague","sk-sturm-graz","sl-benfica","sparta-rotterdam","sporting-cp","ss-lazio","ssc-napoli","stade-brestois-29","stade-rennais-fc","sunderland-afc","sv-07-elversberg","sv-darmstadt-98","sv-werder-bremen","torino-fc","tottenham-hotspur","tsg-1899-hoffenheim","udinese-calcio","union-saint-gilloise","us-lecce","us-sassuolo","valencia-cf","venezia-fc","vfb-stuttgart","vfl-bochum","vfl-wolfsburg","villarreal-cf","vitoria-guimaraes-sc","willem-ii-tilburg"];
-const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 b';
+const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 c';
 let db=null,A=null,G=null,P=null,C={},U={},season=null,openG=new Set(),filter='alle',cur=null,open_='',pendingPick=null;
 const D=(s,n=0)=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d+n)};
 const f=(d,o)=>d.toLocaleDateString('de-DE',o),dm={day:'2-digit',month:'2-digit'};
@@ -290,12 +294,30 @@ async function api(was,b={}){const c=new AbortController(),t=setTimeout(()=>c.ab
 function abmelden(){TOKEN=null;LS.set('token',null);LS.set('stand',null);location.reload()}
 function nehmen(s){ICH=s.ich;GER=s.geraete;A=s.games.sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));P=s.people.sort((a,b)=>(a.order||0)-(b.order||0));
  C=Object.fromEntries(s.contacts.map(c=>[c.id,c]));U=Object.fromEntries(s.links.map(l=>[l.id,l]));
- document.body.classList.remove('gast');$('login').hidden=true;render();einstellungen(s)}
+ document.body.classList.remove('gast');$('login').hidden=true;render();clubs(s);einstellungen(s)}
 function annehmen(s){netz=true;LS.set('stand',JSON.stringify(s));nehmen(s)}
 const teil=p=>{const[art,id]=p.split('/');return{art,id}};
 db={doc:p=>{const tun=(was,b)=>{laufend++;return api(was,{...teil(p),...b}).then(annehmen).finally(()=>laufend--)};return{update:f=>tun('aendern',{felder:f}),set:f=>tun('setzen',{felder:f}),delete:()=>tun('weg')}}};
 async function holen(){if(!TOKEN||laufend)return;try{const s=await api('stand');if(!laufend)annehmen(s)}catch(e){if(e.netz){netz=false;geprueft();if(!A)$('nstate').textContent='Keine Verbindung. Sobald du Netz hast, lädt die Liste.'}else if($('nstate'))$('nstate').textContent=e.message}}
 let GEPRUEFT=null;const geprueft=()=>{const d=GEPRUEFT&&new Date(GEPRUEFT);$('synced').textContent=(netz?'':'Ohne Verbindung, du siehst den letzten Stand. ')+(d?'Spielplan zuletzt geprüft: '+f(d,{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'')};
+
+/* Fanclub: nur festhalten, wann der Beitrag bezahlt wurde */
+const CLUBS=[{id:'sonnenkoenige',name:'Sonnenkönige 93',kurz:'SK 93',logo:'bilder/sonnenkoenige.webp'},{id:'bvblu',name:'bvb.lu',kurz:'bvb.lu',logo:'bilder/bvblu.webp'}];let FC=null;
+const heute=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const lang=t=>f(D(t),{day:'numeric',month:'long',year:'numeric'});
+$('clubs').innerHTML=CLUBS.map(c=>`<article class="club" data-c="${c.id}"><span class="logo">${c.logo?`<img src="${c.logo}" alt="">`:c.kurz}</span><div><h2>${c.name}</h2><p class="wann"></p></div>
+ <form><label>Beitrag bezahlt am<input type="date" required value="${heute()}"></label><button class="main">Eintragen</button></form><ul></ul></article>`).join('');
+const gezahlt=id=>[...(FC?.[id]?.paid||[])].sort().reverse();
+function clubs(s){FC=s.fanclubs?Object.fromEntries(s.fanclubs.map(c=>[c.id,c])):null;const alles=s.ich.rolle==='alles';
+ document.querySelector('[data-t=fanclub]').hidden=!alles;if(!alles&&tab==='fanclub')zeige('karten');$('falt').hidden=!!FC||!alles;
+ for(const e of $('clubs').children){const p=gezahlt(e.dataset.c);e.querySelector('form button').disabled=!FC;
+  e.querySelector('.wann').textContent=p.length?'Zuletzt bezahlt am '+lang(p[0]):'Noch keine Zahlung eingetragen';
+  const h=p.map(t=>`<li>${lang(t)}<button data-weg="${t}" aria-label="${lang(t)} löschen">Löschen</button></li>`).join(''),u=e.querySelector('ul');if(u._h!==h)u.innerHTML=u._h=h}}
+const clubSetzen=(id,paid)=>write(()=>db.doc('fanclubs/'+id).set({paid}));
+$('clubs').addEventListener('submit',e=>{e.preventDefault();const id=e.target.closest('.club').dataset.c,t=e.target.querySelector('input').value,alt=gezahlt(id);if(!t)return;
+ if(alt.includes(t)){toast('Dieser Tag steht schon in der Liste.');return}document.activeElement?.blur();
+ clubSetzen(id,[...alt,t]).then(ok=>ok&&toast('Bezahlt am '+lang(t)+' eingetragen',()=>clubSetzen(id,alt)))});
+$('clubs').addEventListener('click',e=>{const t=e.target.dataset.weg;if(!t)return;const id=e.target.closest('.club').dataset.c,alt=gezahlt(id);clubSetzen(id,alt.filter(x=>x!==t)).then(ok=>ok&&toast(lang(t)+' gelöscht',()=>clubSetzen(id,alt)))});
 
 /* Einstellungen */
 const pwa=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,iOS=/iPhone|iPad/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
@@ -324,7 +346,7 @@ $('eteil').onclick=async()=>{const text='BVB-Karten: '+location.origin+location.
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('Einladung kopiert.')}}catch(x){if(x.name!=='AbortError')toast('Bitte den Code von Hand weitergeben.')}};
 $('planjetzt').onclick=async()=>{const b=$('planjetzt');b.disabled=true;try{const s=await api('plan_holen');annehmen(s);toast(s.meldungen.map(m=>m.titel).join(', ')||'Alle Termine stimmen.')}catch(x){toast(x.message)}b.disabled=false};
 const ohne=o=>o.map(({...x})=>x);
-$('sich').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({games:ohne(A),people:ohne(P),contacts:Object.values(C),links:Object.values(U)},null,1)],{type:'application/json'})),a=document.createElement('a'),d=new Date();a.href=u;a.download='bvb-karten-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)};
+$('sich').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({games:ohne(A),people:ohne(P),contacts:Object.values(C),links:Object.values(U),fanclubs:Object.values(FC||{})},null,1)],{type:'application/json'})),a=document.createElement('a'),d=new Date();a.href=u;a.download='bvb-karten-'+d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),60000)};
 $('einsp').onclick=()=>$('datei').click();
 $('datei').onchange=async e=>{const x=e.target.files[0];e.target.value='';if(!x)return;try{let d;try{d=JSON.parse(await x.text())}catch{throw new Error(TEXTE.sicherung)}annehmen(await api('einspielen',{daten:d}));toast('Sicherung eingespielt.')}catch(y){toast(y.message)}};
 

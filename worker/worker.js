@@ -3,7 +3,7 @@
 // Alle Anfragen: POST /api/<was>, Körper JSON als Text (keine CORS-Vorabfrage), Schlüssel des Geräts im Körper (`token`).
 // Rollen: "alles" (Besitzer) und "mit" (Mitmachen: sieht und ändert Spiele und Personen, aber keine Links und Kontakte).
 
-export const FASSUNG = "2026-12-26 a";
+export const FASSUNG = "2026-12-26 b";
 const VEREIN = "Borussia Dortmund";
 const QUELLE = "https://api.openligadb.de/getmatchdata/";
 const EINLADUNG_MS = 48 * 3600e3;
@@ -53,8 +53,9 @@ const FELDER = {
   people: { name: v => TXT(40)(v) && !!v.trim(), self: BOOL, order: v => typeof v === "number" },
   contacts: { phone: TXT(40), mail: TXT(100) },
   links: { urls: TXT(4000) },
+  fanclubs: { paid: v => Array.isArray(v) && v.length <= 60 && v.every(d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d)) }, // Tage, an denen der Beitrag bezahlt wurde
 };
-const NUR_ALLES = new Set(["contacts", "links"]);
+const NUR_ALLES = new Set(["contacts", "links", "fanclubs"]);
 function pruefen(art, id, felder, geraet) {
   if (!FELDER[art] || typeof id !== "string" || !/^[\w-]{1,40}$/.test(id)) throw new Fehler("unbekannt");
   if (NUR_ALLES.has(art) && geraet.rolle !== "alles") throw new Fehler("rechte", 403);
@@ -246,7 +247,7 @@ const eingerichtet = async db => !!(await db.prepare("SELECT 1 AS x FROM geraete
 async function stand(db, ich) {
   const alles = ich.rolle === "alles", sync = (await alle(db, "meta")).find(m => m.id === "sync");
   return { ich: { id: ich.id, name: ich.name, rolle: ich.rolle }, games: await alle(db, "games"), people: await alle(db, "people"),
-    contacts: alles ? await alle(db, "contacts") : [], links: alles ? await alle(db, "links") : [], geprueft: sync?.checked || null,
+    contacts: alles ? await alle(db, "contacts") : [], links: alles ? await alle(db, "links") : [], fanclubs: alles ? await alle(db, "fanclubs") : [], geprueft: sync?.checked || null,
     geraete: alles ? (await db.prepare("SELECT id, name, rolle, zuletzt, EXISTS (SELECT 1 FROM abos WHERE abos.geraet = geraete.id) AS push FROM geraete ORDER BY seit").all()).results : [] };
 }
 export async function bearbeiten(was, body, env, jetzt = Date.now()) {
