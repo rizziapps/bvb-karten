@@ -1,0 +1,59 @@
+// node test/oberflaeche.mjs [--bilder <ordner>] — App im Browser gegen den echten Worker-Code mit nachgebautem D1.
+import assert from "node:assert/strict";
+import http from "node:http"; import fs from "node:fs"; import { createRequire } from "node:module";
+import { fakeD1 } from "./d1.mjs"; import w from "../worker/worker.js";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const bilder = process.argv.includes("--bilder") && process.argv[process.argv.indexOf("--bilder") + 1];
+const env = { DB: fakeD1() }, wurzel = new URL("..", import.meta.url).pathname, echt = globalThis.fetch;
+const tag = n => new Date(Date.now() + n * 86400e3).toISOString().slice(0, 10);
+globalThis.fetch = async u => { const t = String(u), S = (n, d, g) => ({ group: { groupOrderID: n }, matchDateTime: d, team1: { teamName: "Borussia Dortmund" }, team2: { teamName: g, shortName: g } });
+  if (/\/\d+$/.test(t)) return Response.json([{ matchDateTime: "a" }, { matchDateTime: "b" }]);
+  return Response.json(t.includes("/bl1/2026/") ? [S(15, tag(13) + "T20:30:00", "Mainz"), S(17, tag(21) + "T15:30:00", "Freiburg"), S(13, tag(-14) + "T15:30:00", "Augsburg")] : []); };
+const typ = { html: "text/html; charset=utf-8", js: "text/javascript", webp: "image/webp", png: "image/png", webmanifest: "application/manifest+json" };
+const srv = http.createServer(async (q, r) => {
+  if (q.url.startsWith("/worker")) {
+    let b = ""; for await (const c of q) b += c;
+    const a = await w.fetch(new Request("http://x" + q.url.slice(7), { method: q.method, ...(q.method === "POST" ? { body: b } : {}) }), env);
+    r.writeHead(a.status, Object.fromEntries(a.headers)); return r.end(await a.text());
+  }
+  const p = wurzel + (q.url.split("?")[0] === "/" ? "index.html" : q.url.split("?")[0].slice(1));
+  if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { "content-type": typ[p.split(".").pop()] || "text/plain" }); r.end(fs.readFileSync(p));
+}).listen(0);
+const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), fehler = [];
+const handy = async (o = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...o }), p = await c.newPage();
+  await c.route(/fonts\.g/, r => r.abort()); await p.addInitScript(u => { window.BVB_WORKER = u + "worker"; }, url);
+  p.on("pageerror", e => fehler.push(e.message)); p.on("response", r => r.status() === 404 && fehler.push("404 " + r.url())); await p.goto(url); return p; };
+const foto = async (p, n, voll = true) => bilder && p.screenshot({ path: `${bilder}/${n}.png`, fullPage: voll });
+const breit = async p => assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, "seitlich scrollbar");
+const warte = (p, s) => p.waitForFunction(x => document.body.innerText.includes(x), s, { timeout: 5000 });
+
+const a = await handy(); await warte(a, "Du richtest die App ein"); await foto(a, "1-anmelden"); await breit(a);
+await a.locator("#lname").pressSequentially("Anna"); await a.click("#lgo"); await warte(a, "Noch keine Spiele");
+await a.click("#mehr summary"); await a.click("#planjetzt"); await warte(a, "3 neue Heimspiele"); await warte(a, "Mainz");
+// Neue Person mit Kontakt, gleich zugeteilt
+await a.locator('[data-id=bl15] .hd').click(); await a.locator('[data-id=bl15] [data-a=other]').click();
+await a.locator("#pname").pressSequentially("<b>Test</b>"); await a.locator("#pphone").pressSequentially("0049 171 5550100"); await a.locator("#dperson .main").click();
+await a.waitForFunction(() => document.querySelector('[data-id=bl15] .pn').textContent === "<b>Test</b>");
+await a.locator('[data-id=bl15] [data-a=paid]').click(); await a.waitForSelector('[data-id=bl15] [data-a=paid][aria-pressed=true]');
+await a.locator('[data-id=bl15] [data-a=send]').click(); await a.locator("#slink").pressSequentially("https://tickets.example/abc");
+assert.match(decodeURIComponent(await a.getAttribute("#swa", "href")), /wa\.me\/491715550100\?text=Hallo <b>Test<\/b>,[^]*tickets\.example\/abc/);
+await foto(a, "2-schicken", false); await a.click("#sdone"); await a.waitForSelector('[data-id=bl15] [data-a=sent][aria-pressed=true]');
+await a.waitForFunction(() => /1 Link/.test(document.querySelector('[data-id=bl15] [data-a=send]').textContent));
+// Zweites Handy mit Code: sieht den Stand, aber keine Links und Kontakte
+await a.click('[data-ein=mit]'); await a.waitForFunction(() => document.querySelector("#ecode").textContent.length === 8);
+const code = await a.textContent("#ecode"); await foto(a, "3-app"); await breit(a);
+const v = await handy({ colorScheme: "dark" }); await warte(v, "Einladungscode"); await v.locator("#lname").pressSequentially("Ben"); await v.locator("#lcode").pressSequentially("FALSCH22"); await v.click("#lgo"); await warte(v, "stimmt nicht");
+await v.fill("#lcode", code); await v.click("#lgo"); await warte(v, "Kommende Heimspiele"); await v.locator('[data-id=bl15] .hd').click();
+assert.equal(await v.locator('[data-a=send], #nsend').count(), 0); assert.ok(!(await v.evaluate(() => localStorage.getItem("bvb-stand"))).includes("tickets.example"));
+await v.locator('[data-id=bl17] .hd').click(); await v.locator('[data-id=bl17] [data-a=who]').first().click(); await v.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
+await v.click("#mehr summary"); assert.equal(await v.isVisible("#nuralles"), false); await foto(v, "4-mitmachen"); await breit(v);
+// Änderung kommt an; Rückgängig; Neuladen; ohne Netz bleibt der letzte Stand
+await a.reload(); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn')?.textContent === "<b>Test</b>");
+await a.locator('[data-id=bl17] .hd').click(); await a.locator('[data-id=bl17] [data-a=who]').first().click(); await warte(a, "wieder frei"); await a.click("#toast button"); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
+await a.evaluate(() => navigator.serviceWorker.ready); await a.waitForTimeout(400); await a.context().setOffline(true); await a.reload(); await warte(a, "Mainz"); await warte(a, "Ohne Verbindung"); await a.context().setOffline(false);
+// Mitteilung antippen öffnet das Spiel
+await a.goto(url + "?spiel=bl17"); await a.waitForSelector('[data-id=bl17] [aria-expanded=true]');
+// Gerät entfernen meldet es ab
+await a.click("#mehr summary"); await a.click("#ger button"); await a.click("#ger button"); await warte(a, "Gerät entfernt"); await v.reload(); await warte(v, "Einladungscode bist du dabei");
+assert.deepEqual(fehler, []); await b.close(); srv.close(); console.log("Oberfläche: alles grün");

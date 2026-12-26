@@ -1,0 +1,18 @@
+# BVB-Karten
+
+Web-App für die Dauerkarten des Nutzers (Deutsch, Du-Form, keine Fachsprache ohne Erklärung). Aufbau wie `rizziapps/listen`:
+GitHub Pages + eigener Cloudflare-Worker mit D1. **Läuft ohne Claude** (vom Nutzer, 26.12.2026): nichts einbauen, was ein Claude-Konto,
+ein Artefakt oder eine geplante Claude-Aufgabe braucht. **Nie Namen, Telefonnummern, Ticket-Links oder Sicherungen committen.**
+
+- `index.html`: ganze App, kein Build. `WORKER_URL` und `FASSUNG` oben im Skript; `FASSUNG` bei jeder Änderung hochzählen.
+- `worker/worker.js`: Server. Geändert → der Nutzer muss ihn bei Cloudflare neu einfügen (`GET /` zeigt `fassung`). Einrichten: `worker/ANLEITUNG.md`.
+- `sw.js`: offline und Mitteilungen. Neue Dateien → `DATEIEN` und `SPEICHER` hochzählen. Cache nur mit Vorsilbe `bvb-` (Herkunft mit anderen Apps geteilt).
+- `bilder/logos.webp`: 13×13-Tafel, Reihenfolge = `NAMES` in `index.html`. Fehlt ein Logo, zeigt die App ein Kürzel.
+- Rollen: `alles` (Besitzer) und `mit` (keine Kontakte, keine Ticket-Links; der Server setzt es durch).
+- Spielplan: OpenLigaDB `bl1` und `ucl`, laufende und nächste Saison. ids: `bl15`, `cl08` für 2026/27, danach `bl2027-15`.
+  `src` = letzter Stand der Quelle; nur wenn der sich ändert, wird überschrieben, von Hand Geändertes bleibt. `meta/sync.known`: Gelöschtes kommt nicht wieder.
+  Alle Spiele eines Spieltags zur selben Zeit = noch nicht angesetzt (`fixed:false`, gemeint ist das Wochenende).
+- Mitteilungen: Termin geändert oder festgelegt, neue Spiele, **28 Tage vorher noch niemand eingeteilt** (einmal je Spiel).
+- „Schlacke“ statt Schalke ist Absicht (stand so in der Excel des Nutzers).
+
+Tests vor jedem Push: `node test/worker.mjs` und `node test/oberflaeche.mjs` (Playwright, echter Worker-Code gegen nachgebautes D1).
