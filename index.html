@@ -55,7 +55,6 @@ header button{border-color:#111;background:transparent}
 .do p{color:var(--mute);font-size:15px}
 .box{width:17px;height:17px;border:2px solid currentColor;border-radius:4px;display:inline-grid;place-items:center;font-size:13px;line-height:1;flex:none}
 summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700}
-#leute{background:var(--soft)}
 .person{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 0}
 .bar{display:flex;align-items:center;gap:10px}.bar i{height:24px;background:var(--y);min-width:3px;border-radius:2px}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
@@ -67,9 +66,15 @@ label.c{display:flex;align-items:center;gap:10px;min-height:44px}label.c input{w
 input:not([type=checkbox]),textarea,select{width:100%;min-height:44px;padding:9px 11px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-weight:500}
 textarea{resize:vertical}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 130px}
 .hint{font-size:14px;color:var(--mute);font-weight:500}
-#toast{position:fixed;left:50%;bottom:18px;translate:-50% 0;background:#111;color:#fff;border:2px solid var(--y);border-radius:8px;padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
+#toast{position:fixed;left:50%;bottom:88px;translate:-50% 0;background:#111;color:#fff;border:2px solid var(--y);border-radius:8px;padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
 #toast button{background:var(--y);color:#111;border:0}[hidden]{display:none!important}
-.gast>header,.gast>main,.gast>#leute,.gast>#mehr{display:none}
+.gast>:not(#login):not(#toast){display:none}
+body:not(.gast){padding-bottom:84px}
+.kopf{background:var(--y);color:#111;padding-block:20px}
+#tabs{position:fixed;inset:auto 0 0;height:76px;padding:0 max(0px,calc((100vw - 640px)/2)) 14px;background:var(--bg);border-top:1px solid var(--line);display:flex;z-index:6}
+#tabs button{flex:1;border:0;border-radius:0;padding:4px 2px;background:none;flex-direction:column;gap:2px;font-size:13px;line-height:1.2;color:var(--mute)}
+#tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#tabs [aria-current]{color:var(--ink);font-weight:700}#tabs [aria-current] svg{background:var(--y);color:#111;border-radius:14px;width:52px;padding:2px 0;height:29px}#tabs button:not([aria-current]) svg{margin:2px 0}
 #login{background:var(--y);color:#111;min-height:100vh}#login form{display:grid;gap:16px;max-width:460px;margin:6vh auto 0}#login input{background:#fff;border-color:#111;color:#111}#login .hint{color:#33311f}#login .main{background:#111;color:var(--y)}
 .err{color:#8c1400;font-weight:600}
 .zeile{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 0;border-top:1px solid var(--line)}.zeile>div:first-child{flex:1 1 240px}
@@ -85,6 +90,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
  <button class="main" id="lgo">Los geht’s</button><p id="lerr" class="err" role="alert"></p>
  <p class="hint">iPhone: zuerst in Safari „Teilen“ und „Zum Home-Bildschirm“ antippen, dann die App von dort öffnen und hier den Code eingeben. Nur so kommen Mitteilungen an.</p>
 </form></section>
+<div data-tab="karten">
 <header class="band">
  <div class="top"><h1 id="h1">BVB-Karten</h1><button id="newgame">Spiel hinzufügen</button></div>
  <div id="next"><div><p id="nstate">Spiele werden geladen …</p></div></div>
@@ -96,12 +102,16 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
  <div id="list"></div><p id="none" class="hint" hidden>Hier ist gerade nichts offen.</p>
  <details id="old"><summary id="oldsum">Gespielt</summary><div id="past"></div></details>
  <p class="hint" id="synced"></p>
-</main>
-<section class="band" id="leute">
- <details><summary><h2 style="display:inline">Wer geht wie oft?</h2></summary><div id="people"></div><button id="newperson">Person hinzufügen</button></details>
-</section>
+</main></div>
 
-<section class="band" id="mehr"><details><summary><h2 style="display:inline">Mitteilungen und Einstellungen</h2></summary>
+<div data-tab="leute" id="leute" hidden><div class="band kopf"><h1>Wer geht wie oft?</h1><p id="lsaison"></p></div>
+<section class="band"><div id="people"></div><button id="newperson" style="margin-top:14px">Person hinzufügen</button></section></div>
+
+<div data-tab="fanclub" id="fanclub" hidden><div class="band kopf"><h1>Fanclub</h1></div>
+<section class="band"><p>Hier ist noch nichts. Der Inhalt kommt bald.</p></section></div>
+
+<div data-tab="mehr" id="mehr" hidden><div class="band kopf"><h1>Einstellungen</h1></div>
+<section class="band">
  <div class="zeile"><div id="ptext"></div><div class="row" id="pknopf"></div></div>
  <div id="nuralles">
  <div class="zeile"><div><b>Jemanden einladen</b><p class="hint">Der Code gilt 48 Stunden und einmal.</p></div><div class="row"><button data-ein="mit">Mitmachen</button><button data-ein="alles">Voller Zugriff</button></div></div>
@@ -110,7 +120,14 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
  <div class="zeile"><div><b>Sicherung</b><p class="hint">Enthält auch Kontakte und Ticket-Links. Gut aufheben.</p></div><div class="row"><button id="sich">Speichern</button><button id="einsp">Einspielen</button><input type="file" id="datei" accept=".json,application/json" hidden></div></div>
  <div class="zeile"><div><b>Verbundene Geräte</b></div></div><div id="ger"></div>
  </div><p class="hint" id="fuss"></p>
-</details></section>
+</section></div>
+
+<nav id="tabs" aria-label="Bereiche">
+ <button data-t="karten"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v1M15 11.5v1M15 16v1"/></svg>Dauerkarte</button>
+ <button data-t="leute"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20v-7M10 20V5M16 20v-10M21 20H2"/></svg>Wer wie oft</button>
+ <button data-t="fanclub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V3M5 4h14l-3 4.5 3 4.5H5"/></svg>Fanclub</button>
+ <button data-t="mehr"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Einstellungen</button>
+</nav>
 
 <dialog id="dsend" aria-labelledby="stitle"><div class="f">
  <h2 id="stitle">Karten schicken</h2>
@@ -146,7 +163,7 @@ input[type=date],input[type=time]{appearance:none;-webkit-appearance:none}
 <script>{
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const NAMES=["1-fc-heidenheim-1846","1-fc-koln","1-fc-union-berlin","1-fsv-mainz-05","ac-milan","ac-monza","ac-sparta-prague","academico-viseu-fc","acf-fiorentina","ado-den-haag","aek-athens","afc-bournemouth","aj-auxerre","ajax-amsterdam","angers-sco","arminia-bielefeld","arsenal-fc","as-monaco","as-roma","aston-villa","atalanta-bc","athletic-bilbao","atletico-de-madrid","az-alkmaar","bayer-04-leverkusen","bayern-munich","besiktas-jk","bologna-fc-1909","borussia-dortmund","borussia-monchengladbach","brentford-fc","brighton-hove-albion","bsc-young-boys","ca-osasuna","cagliari-calcio","casa-pia-ac","cd-nacional","cd-santa-clara","celta-de-vigo","celtic-fc","cf-estrela-amadora","chelsea-fc","club-brugge-kv","como-1907","coventry-city","crystal-palace","cs-maritimo","deportivo-a-coruna","deportivo-alaves","dynamo-kyiv","eintracht-frankfurt","elche-cf","estac-troyes","everton-fc","excelsior-rotterdam","fc-alverca","fc-arouca","fc-augsburg","fc-barcelona","fc-basel-1893","fc-copenhagen","fc-famalicao","fc-groningen","fc-lorient","fc-midtjylland","fc-porto","fc-schalke-04","fc-st-pauli","fc-toulouse","fc-twente-enschede","fc-utrecht","fenerbahce","feyenoord-rotterdam","fortuna-sittard","frosinone-calcio","fulham-fc","galatasaray","gd-estoril-praia","genoa-cfc","getafe-cf","gil-vicente-fc","gnk-dinamo-zagreb","go-ahead-eagles","greuther-furth","hamburger-sv","hertha-bsc","holstein-kiel","hull-city","inter-milan","ipswich-town","juventus-fc","krc-genk","le-havre-ac","le-mans-fc","leeds-united","levante-ud","liverpool-fc","losc-lille","malaga-cf","malmo-ff","manchester-city","manchester-united","moreirense-fc","nec-nijmegen","newcastle-united","nottingham-forest","ogc-nice","olympiacos-piraeus","olympique-lyon","olympique-marseille","panathinaikos","paok-thessaloniki","paris-fc","paris-saint-germain","parma-calcio-1913","pec-zwolle","psv-eindhoven","racing-santander","rangers-fc","rayo-vallecano","rb-leipzig","rc-lens","rc-strasbourg-alsace","rcd-espanyol-barcelona","real-betis-balompie","real-madrid","real-sociedad","red-bull-salzburg","red-star-belgrade","rio-ave-fc","rsc-anderlecht","sc-braga","sc-cambuur-leeuwarden","sc-freiburg","sc-heerenveen","sc-paderborn-07","sc-telstar","sevilla-fc","shakhtar-donetsk","sk-slavia-prague","sk-sturm-graz","sl-benfica","sparta-rotterdam","sporting-cp","ss-lazio","ssc-napoli","stade-brestois-29","stade-rennais-fc","sunderland-afc","sv-07-elversberg","sv-darmstadt-98","sv-werder-bremen","torino-fc","tottenham-hotspur","tsg-1899-hoffenheim","udinese-calcio","union-saint-gilloise","us-lecce","us-sassuolo","valencia-cf","venezia-fc","vfb-stuttgart","vfl-bochum","vfl-wolfsburg","villarreal-cf","vitoria-guimaraes-sc","willem-ii-tilburg"];
-const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 a';
+const WORKER_URL=window.BVB_WORKER||'https://bvb-karten.rjtp6r9s9h.workers.dev',FASSUNG='26.12.2026 b';
 let db=null,A=null,G=null,P=null,C={},U={},season=null,openG=new Set(),filter='alle',cur=null,open_='',pendingPick=null;
 const D=(s,n=0)=>{const[y,m,d]=String(s).split('-').map(Number);return new Date(y,m-1,d+n)};
 const f=(d,o)=>d.toLocaleDateString('de-DE',o),dm={day:'2-digit',month:'2-digit'};
@@ -164,6 +181,14 @@ const urls=t=>String(t||'').split(/\s+/).filter(u=>/^https:\/\/[^\s]+$/.test(u))
 const pers=id=>(P||[]).find(p=>p.id===id);
 const need=(g,k)=>g.who&&!pers(g.who)?.self&&!g[k];
 const F={alle:['Alle',()=>1],frei:['Noch frei',g=>!g.who],zahl:['Nicht bezahlt',g=>need(g,'paid')],send:['Nicht verschickt',g=>need(g,'sent')]};
+
+// Bereiche unten; jeder merkt sich, wie weit gescrollt war
+let tab='karten';const SCROLL={};
+function zeige(t){if(t===tab){scrollTo(0,0)}else{SCROLL[tab]=scrollY;tab=t}
+ document.querySelectorAll('[data-tab]').forEach(e=>e.hidden=e.dataset.tab!==t);
+ document.querySelectorAll('#tabs button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+ scrollTo(0,SCROLL[t]||0);SCROLL[t]=0}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>zeige(b.dataset.t));zeige('karten');
 
 let tt;function toast(m,undo){const t=$('toast');t.hidden=false;t.firstChild.textContent=m;const b=t.lastChild;b.hidden=!undo;b.onclick=()=>{t.hidden=true;undo()};clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,7000)}
 // Schreibvorgänge nacheinander, damit sich schnelle Klicks nicht überholen
@@ -193,7 +218,7 @@ function fill(box,gs){ // nur geänderte Zeilen neu zeichnen
 
 function render(){if(!A||!P)return;
  const ss=[...new Set(A.map(seas))].sort();if(!ss.includes(season))season=ss.length?seas(A.find(g=>!isPast(g))||A.at(-1)):null;
- G=A.filter(g=>seas(g)===season);$('h1').textContent='BVB-Karten'+(season?' '+season:'');
+ G=A.filter(g=>seas(g)===season);$('h1').textContent='BVB-Karten'+(season?' '+season:'');$('lsaison').textContent=season?'Heimspiele der Saison '+season:'';
  $('seasons').hidden=ss.length<2;$('seasons').innerHTML=ss.map(x=>`<button data-s="${x}" aria-pressed="${x===season}">Saison ${x}</button>`).join('');
  const up=G.filter(g=>!isPast(g)),past=G.filter(isPast).reverse(),n=up[0];
  $('next').innerHTML=!G.length?'<div><p class="big">Noch keine Spiele</p><p>Füge oben das erste Heimspiel hinzu.</p></div>':!n?'<div><p class="big">Saison vorbei</p></div>':
@@ -312,7 +337,7 @@ $('login').querySelector('form').onsubmit=async e=>{e.preventDefault();$('lerr')
 render();
 if(!TOKEN)anmeldung();else{document.body.classList.remove('gast');try{const s=JSON.parse(LS.get('stand'));if(s)nehmen(s)}catch{}holen()}
 setInterval(()=>{if(!document.hidden)holen()},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)holen()});
-const zuSpiel=id=>{if(id&&A?.some(g=>g.id===id)){season=seas(A.find(g=>g.id===id));filter='alle';openG.add(id);render();document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'})}};
+const zuSpiel=id=>{if(id&&A?.some(g=>g.id===id)){season=seas(A.find(g=>g.id===id));filter='alle';openG.add(id);render();zeige('karten');document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center'})}};
 if('serviceWorker'in navigator){navigator.serviceWorker.addEventListener('message',e=>zuSpiel(e.data?.spiel));
  navigator.serviceWorker.register('sw.js').then(r=>r.pushManager?.getSubscription()).then(a=>{ABO=!!a;if(ICH)pushZeigen()}).catch(()=>{})}
 {const id=new URLSearchParams(location.search).get('spiel');if(id){history.replaceState(null,'','./');setTimeout(()=>zuSpiel(id),900)}}
