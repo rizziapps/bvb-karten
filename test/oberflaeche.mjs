@@ -43,12 +43,11 @@ await foto(a, "2-schicken", false); await a.click("#sdone"); await a.waitForSele
 await a.waitForFunction(() => /1 Link/.test(document.querySelector('[data-id=bl15] [data-a=send]').textContent));
 // Zweites Handy mit Code: sieht den Stand, aber keine Links und Kontakte
 await a.click('#tabs [data-t=leute]'); await warte(a, 'Heimspiele der Saison'); assert.equal(await a.isVisible('#list'), false); assert.match(await a.textContent('#people'), /Test.*1/); await foto(a, '5-leute', false); await a.click('#tabs [data-t=fanclub]'); assert.equal(await a.locator('[data-tab]:visible').count(), 1);
-const cl = a.locator('[data-c=bvblu]'); assert.equal(await cl.locator('a[href="https://www.bvb.lu/"]').count(), 1); assert.equal(await cl.locator('[data-g=wa]').isVisible(), false);
-await cl.locator('[data-ge=wa]').click(); await a.fill('#wlink', 'https://boese.example/x'); await a.click('#dgruppe .main'); await warte(a, 'kein Gruppen-Link'); await a.fill('#wlink', 'Komm dazu: https://chat.whatsapp.com/AbCdEf1234567890?mode=x'); await a.click('#dgruppe .main');
-await cl.locator('[data-g=wa]').waitFor(); assert.equal(await cl.locator('[data-g=wa]').getAttribute('href'), 'https://chat.whatsapp.com/AbCdEf1234567890'); const sk = a.locator('[data-c=sonnenkoenige]'), sig = 'https://signal.group/#CjQKIAbc_def-1234567890abcdefXYZ';
+const cl = a.locator('[data-c=bvblu]'); assert.equal(await cl.locator('a[href="https://www.bvb.lu/"]').count(), 1); assert.equal(await cl.locator('.grp').count(), 0);
+const sk = a.locator('[data-c=sonnenkoenige]'), sig = 'https://signal.group/#CjQKIAbc_def-1234567890abcdefXYZ';
 await sk.locator('[data-ge=signal]').click(); await a.fill('#wlink', 'https://chat.whatsapp.com/AbCdEf1234567890'); await a.click('#dgruppe .main'); await warte(a, 'kein Gruppen-Link von Signal'); await a.fill('#wlink', sig); await a.click('#dgruppe .main');
 await sk.locator('[data-g=signal]').waitFor(); assert.equal(await sk.locator('[data-g=signal]').getAttribute('href'), sig); assert.equal(await sk.locator('[data-g=wa]').isVisible(), false);
-await sk.locator('[data-ge=wa]').click(); assert.equal(await a.inputValue('#wlink'), ''); await a.fill('#wlink', 'https://chat.whatsapp.com/ZZZZEf1234567890'); await a.click('#dgruppe .main'); await sk.locator('[data-g=wa]').waitFor(); assert.match(await cl.locator('[data-g=wa]').getAttribute('href'), /AbCd/);
+await sk.locator('[data-ge=wa]').click(); assert.equal(await a.inputValue('#wlink'), ''); await a.fill('#wlink', 'https://chat.whatsapp.com/ZZZZEf1234567890'); await a.click('#dgruppe .main'); await sk.locator('[data-g=wa]').waitFor(); assert.equal(await sk.locator('[data-g=wa]').getAttribute('href'), 'https://chat.whatsapp.com/ZZZZEf1234567890');
 await cl.locator('input').fill('2026-01-05'); await cl.locator('form button').click(); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026');
 await cl.locator('input').fill('2025-02-01'); await cl.locator('form button').click(); await cl.locator('li').nth(1).waitFor(); assert.match(await cl.locator('.wann').textContent(), /5\. Januar 2026/);
 await cl.locator('li button').first().click(); await warte(a, 'Zuletzt bezahlt am 1. Februar 2025'); await a.click('#toast button'); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026'); await foto(a, '6-fanclub', false); await breit(a); await a.click('#tabs [data-t=mehr]');
@@ -60,6 +59,10 @@ assert.equal(await v.locator('[data-a=send], #nsend').count(), 0); assert.ok(!(a
 await v.locator('[data-id=bl17] .hd').click(); await v.locator('[data-id=bl17] [data-a=who]').first().click(); await v.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
 assert.equal(await v.isVisible("#tabs [data-t=fanclub]"), false); await v.click("#tabs [data-t=mehr]"); assert.equal(await v.isVisible("#nuralles"), false); await foto(v, "4-mitmachen"); await breit(v);
 await v.locator('#tabs [data-t=karten]').click(); await v.locator('[data-id=bl17] [data-a=edit]').click(); await v.fill('#gnote', 'Parkplatz'); await v.locator('#dgame .main').click(); await warte(v, 'Parkplatz');
+// iPhone mit vollem Zugriff: Signal über die eigene Adresse
+await a.click('#tabs [data-t=mehr]'); await a.click('[data-ein=alles]'); await a.waitForFunction(c => document.querySelector('#ecode').textContent !== c, code);
+const ip = await handy({ userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)' }); await ip.fill('#lname', 'iPhone'); await ip.fill('#lcode', await a.textContent('#ecode')); await ip.click('#lgo'); await warte(ip, 'Kommende Heimspiele'); await ip.click('#tabs [data-t=fanclub]');
+assert.equal(await ip.locator('[data-g=signal]').getAttribute('href'), sig.replace('https:', 'sgnl:')); await ip.locator('[data-ge=signal]').click(); assert.equal(await ip.inputValue('#wlink'), sig); await ip.context().close();
 // Änderung kommt an; Rückgängig; Neuladen; ohne Netz bleibt der letzte Stand
 await a.reload(); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn')?.textContent === "<b>Test</b>");
 await a.locator('[data-id=bl17] .hd').click(); await a.locator('[data-id=bl17] [data-a=who]').first().click(); await warte(a, "wieder frei"); await a.click("#toast button"); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
@@ -67,5 +70,5 @@ await a.evaluate(() => navigator.serviceWorker.ready); await a.waitForTimeout(40
 // Mitteilung antippen öffnet das Spiel
 await a.goto(url + "?spiel=bl17"); await a.waitForSelector('[data-id=bl17] [aria-expanded=true]');
 // Gerät entfernen meldet es ab
-await a.click("#tabs [data-t=mehr]"); await a.click("#ger button"); await a.click("#ger button"); await warte(a, "Gerät entfernt"); await v.reload(); await warte(v, "Einladungscode bist du dabei");
+await a.click("#tabs [data-t=mehr]"); for (let i = 0; i < 2; i++) { const z = a.locator("#ger .zeile", { hasText: "Ben" }).locator("button"); await z.click(); } await warte(a, "Gerät entfernt"); await v.reload(); await warte(v, "Einladungscode bist du dabei");
 assert.deepEqual(fehler, []); await b.close(); srv.close(); console.log("Oberfläche: alles grün");
