@@ -43,14 +43,16 @@ await foto(a, "2-schicken", false); await a.click("#sdone"); await a.waitForSele
 await a.waitForFunction(() => /1 Link/.test(document.querySelector('[data-id=bl15] [data-a=send]').textContent));
 // Zweites Handy mit Code: sieht den Stand, aber keine Links und Kontakte
 await a.click('#tabs [data-t=leute]'); await warte(a, 'Heimspiele der Saison'); assert.equal(await a.isVisible('#list'), false); assert.match(await a.textContent('#people'), /Test.*1/); await foto(a, '5-leute', false); await a.click('#tabs [data-t=fanclub]'); assert.equal(await a.locator('[data-tab]:visible').count(), 1);
-const cl = a.locator('[data-c=bvblu]'); await cl.locator('input').fill('2026-01-05'); await cl.locator('form button').click(); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026');
+const cl = a.locator('[data-c=bvblu]'); assert.equal(await cl.locator('a[href="https://www.bvb.lu/"]').count(), 1); assert.equal(await cl.locator('.wag').isVisible(), false);
+await cl.locator('.wae').click(); await a.fill('#wlink', 'https://boese.example/x'); await a.click('#dgruppe .main'); await warte(a, 'kein Gruppen-Link'); await a.fill('#wlink', 'Komm dazu: https://chat.whatsapp.com/AbCdEf1234567890?mode=x'); await a.click('#dgruppe .main');
+await cl.locator('.wag').waitFor(); assert.equal(await cl.locator('.wag').getAttribute('href'), 'https://chat.whatsapp.com/AbCdEf1234567890'); await cl.locator('input').fill('2026-01-05'); await cl.locator('form button').click(); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026');
 await cl.locator('input').fill('2025-02-01'); await cl.locator('form button').click(); await cl.locator('li').nth(1).waitFor(); assert.match(await cl.locator('.wann').textContent(), /5\. Januar 2026/);
 await cl.locator('li button').first().click(); await warte(a, 'Zuletzt bezahlt am 1. Februar 2025'); await a.click('#toast button'); await warte(a, 'Zuletzt bezahlt am 5. Januar 2026'); await foto(a, '6-fanclub', false); await breit(a); await a.click('#tabs [data-t=mehr]');
 await a.click('[data-ein=mit]'); await a.waitForFunction(() => document.querySelector("#ecode").textContent.length === 8);
 const code = await a.textContent("#ecode"); await foto(a, "3-einstellungen", false); await breit(a); await a.click('#tabs [data-t=karten]'); await foto(a, '7-karten', false); await breit(a);
 const v = await handy({ colorScheme: "dark" }); await warte(v, "Einladungscode"); await v.locator("#lname").pressSequentially("Ben"); await v.locator("#lcode").pressSequentially("FALSCH22"); await v.click("#lgo"); await warte(v, "stimmt nicht");
 await v.fill("#lcode", code); await v.click("#lgo"); await warte(v, "Kommende Heimspiele"); await v.locator('[data-id=bl15] .hd').click();
-assert.equal(await v.locator('[data-a=send], #nsend').count(), 0); assert.ok(!(await v.evaluate(() => localStorage.getItem("bvb-stand"))).includes("tickets.example"));
+assert.equal(await v.locator('[data-a=send], #nsend').count(), 0); assert.ok(!(await v.evaluate(() => localStorage.getItem("bvb-stand"))).includes("tickets.example")); assert.ok(!(await v.evaluate(() => localStorage.getItem("bvb-stand"))).includes("chat.whatsapp"));
 await v.locator('[data-id=bl17] .hd').click(); await v.locator('[data-id=bl17] [data-a=who]').first().click(); await v.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
 assert.equal(await v.isVisible("#tabs [data-t=fanclub]"), false); await v.click("#tabs [data-t=mehr]"); assert.equal(await v.isVisible("#nuralles"), false); await foto(v, "4-mitmachen"); await breit(v);
 await v.locator('#tabs [data-t=karten]').click(); await v.locator('[data-id=bl17] [data-a=edit]').click(); await v.fill('#gnote', 'Parkplatz'); await v.locator('#dgame .main').click(); await warte(v, 'Parkplatz');
