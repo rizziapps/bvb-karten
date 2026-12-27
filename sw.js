@@ -1,15 +1,20 @@
 // Service Worker: offline (erst Netz, nach 3 s Zwischenspeicher) und Mitteilungen.
 // Der Speicher wird mit den anderen Apps auf rizziapps.github.io geteilt: nur eigene Einträge („bvb-“) anfassen.
-const SPEICHER = "bvb-v2";
-const DATEIEN = ["./", "index.html", "manifest.webmanifest", "bilder/logos.webp", "bilder/sonnenkoenige.webp", "bilder/bvblu.webp", "bilder/icon-180.png", "bilder/icon-192.png"];
-self.addEventListener("install", e => e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN)).then(() => self.skipWaiting())));
+const SPEICHER = "bvb-v3";
+const DATEIEN = ["index.html", "manifest.webmanifest", "bilder/logos.webp", "bilder/sonnenkoenige.webp", "bilder/bvblu.webp", "bilder/icon-180.png", "bilder/icon-192.png"];
+// „reload“/„no-cache“: am Zwischenspeicher des Browsers vorbei, sonst kommt bis zu zehn Minuten lang die alte Fassung
+self.addEventListener("install", e => e.waitUntil(caches.open(SPEICHER).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("bvb-") && k !== SPEICHER).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== "GET" || url.origin !== location.origin) return;
+  // Die Seite liegt nur einmal im Speicher, egal ob sie als „./“, „index.html“ oder „?spiel=…“ geöffnet wird
+  const seite = e.request.mode === "navigate" || url.pathname.endsWith("/index.html"), schluessel = seite ? "index.html" : e.request;
   const lager = caches.open(SPEICHER);
-  const netz = fetch(e.request).then(r => { if (r.ok) { const k = r.clone(); lager.then(c => c.put(e.request, k)).catch(() => {}); } return r; });
-  const alt = () => lager.then(c => c.match(e.request, { ignoreSearch: true })).then(r => r || (e.request.mode === "navigate" ? lager.then(c => c.match("index.html")) : undefined));
-  e.waitUntil(netz.catch(() => {}));
+  const netz = fetch(seite ? new Request("index.html", { cache: "no-cache" }) : e.request);
+  const ablegen = netz.then(r => { if (r.ok) { const k = r.clone(); return lager.then(c => c.put(schluessel, k)); } }).catch(() => {});
+  const alt = () => lager.then(c => c.match(schluessel, { ignoreSearch: true }));
+  e.waitUntil(ablegen);
   e.respondWith(new Promise(gib => {
     const uhr = setTimeout(() => alt().then(r => r && gib(r)), 3000);
     netz.then(r => { clearTimeout(uhr); gib(r); }, () => { clearTimeout(uhr); alt().then(r => gib(r || Response.error())); });

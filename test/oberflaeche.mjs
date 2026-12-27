@@ -10,6 +10,7 @@ globalThis.fetch = async u => { const t = String(u), S = (n, d, g) => ({ group: 
   if (/\/\d+$/.test(t)) return Response.json([{ matchDateTime: "a" }, { matchDateTime: "b" }]);
   return Response.json(t.includes("/bl1/2026/") ? [S(15, tag(13) + "T20:30:00", "Mainz"), S(17, tag(21) + "T15:30:00", "Freiburg"), S(13, tag(-14) + "T15:30:00", "Augsburg")] : []); };
 const typ = { html: "text/html; charset=utf-8", js: "text/javascript", webp: "image/webp", png: "image/png", webmanifest: "application/manifest+json" };
+let fassung = "", bremse = 0;
 const srv = http.createServer(async (q, r) => {
   if (q.url.startsWith("/worker")) {
     let b = ""; for await (const c of q) b += c;
@@ -18,7 +19,9 @@ const srv = http.createServer(async (q, r) => {
   }
   const p = wurzel + (q.url.split("?")[0] === "/" ? "index.html" : q.url.split("?")[0].slice(1));
   if (!fs.existsSync(p)) { r.writeHead(404); return r.end(); }
-  r.writeHead(200, { "content-type": typ[p.split(".").pop()] || "text/plain" }); r.end(fs.readFileSync(p));
+  let inhalt = fs.readFileSync(p);
+  if (p.endsWith("index.html")) { if (bremse) await new Promise(f => setTimeout(f, bremse)); if (fassung) inhalt = String(inhalt).replace(/FASSUNG='[^']+'/, `FASSUNG='${fassung}'`); }
+  r.writeHead(200, { "content-type": typ[p.split(".").pop()] || "text/plain", "cache-control": "max-age=600" }); r.end(inhalt); // wie GitHub Pages
 }).listen(0);
 const url = `http://localhost:${srv.address().port}/`, b = await chromium.launch(), fehler = [];
 const handy = async (o = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...o }), p = await c.newPage();
@@ -71,6 +74,13 @@ await v.click('#tabs [data-t=karten]'); await v.locator('[data-id=bl17] .hd').cl
 await a.reload(); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn')?.textContent === "<b>Test</b>");
 await a.locator('[data-id=bl17] .hd').click(); await a.locator('[data-id=bl17] [data-a=who]').first().click(); await warte(a, "wieder frei"); await a.click("#toast button"); await a.waitForFunction(() => document.querySelector('[data-id=bl17] .pn').textContent === "<b>Test</b>");
 await a.evaluate(() => navigator.serviceWorker.ready); await a.waitForTimeout(400); await a.context().setOffline(true); await a.reload(); await warte(a, "Mainz"); await warte(a, "Ohne Verbindung"); await a.context().setOffline(false);
+// Neue Fassung: App kommt aus dem Hintergrund zurück; nicht mitten in einer Eingabe
+const zurueck = () => a.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))), steht = t => a.waitForFunction(x => document.querySelector("#fuss").textContent.includes(x), t, { timeout: 15000 });
+await a.reload(); await warte(a, "Mainz"); await a.locator('[data-id=bl17] .hd').click(); await a.locator('[data-id=bl17] [data-a=edit]').click();
+fassung = "TEST-1"; await zurueck(); await a.waitForTimeout(500); assert.equal(await a.isVisible("#dgame"), true); assert.ok(!(await a.textContent("#fuss")).includes("TEST-1"));
+await a.click("#dgame .x"); await zurueck(); await steht("TEST-1");
+// Langsames Netz: erst die gespeicherte Seite, dann von selbst die neue
+fassung = "TEST-2"; bremse = 4000; await a.reload(); await steht("TEST-1"); await steht("TEST-2"); bremse = 0; fassung = ""; await a.reload(); await warte(a, "Mainz");
 // Mitteilung antippen öffnet das Spiel
 await a.goto(url + "?spiel=bl17"); await a.waitForSelector('[data-id=bl17] [aria-expanded=true]');
 // Gerät entfernen meldet es ab

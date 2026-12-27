@@ -4,7 +4,7 @@ Web-App für die Dauerkarten des Nutzers (Deutsch, Du-Form, keine Fachsprache oh
 GitHub Pages + eigener Cloudflare-Worker mit D1. **Läuft ohne Claude** (vom Nutzer, 26.12.2026): nichts einbauen, was ein Claude-Konto,
 ein Artefakt oder eine geplante Claude-Aufgabe braucht. **Nie Namen, Telefonnummern, Ticket-Links oder Sicherungen committen.**
 
-- `index.html`: ganze App, kein Build. `WORKER_URL` und `FASSUNG` oben im Skript; `FASSUNG` bei jeder Änderung hochzählen.
+- `index.html`: ganze App, kein Build. `WORKER_URL` und `FASSUNG` oben im Skript; `FASSUNG` bei jeder Änderung hochzählen: Daran erkennt eine offene App die neue Fassung und lädt sich selbst neu (`fassungPruefen`).
 - `worker/worker.js`: Server. Geändert → der Nutzer muss ihn bei Cloudflare neu einfügen (`GET /` zeigt `fassung`). Einrichten: `worker/ANLEITUNG.md`.
 - `sw.js`: offline und Mitteilungen. Neue Dateien → `DATEIEN` und `SPEICHER` hochzählen. Cache nur mit Vorsilbe `bvb-` (Herkunft mit anderen Apps geteilt).
 - `bilder/logos.webp`: 13×13-Tafel, Reihenfolge = `NAMES` in `index.html`. Fehlt ein Logo, zeigt die App ein Kürzel.
